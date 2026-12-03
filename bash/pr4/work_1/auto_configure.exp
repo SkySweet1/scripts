@@ -1,0 +1,50 @@
+#!/usr/bin/expect -f
+
+# Проверка количества аргументов
+if {[llength $argv] != 2} {
+    puts "Usage: $0 <hostname> <success|fail>"
+    exit 2
+}
+
+set hostname [lindex $argv 0]
+set mode [lindex $argv 1]
+
+# Валидация режима
+if {$mode != "success" && $mode != "fail"} {
+    puts "Error: Mode must be 'success' or 'fail'."
+    puts "Usage: $0 <hostname> <success|fail>"
+    exit 2
+}
+
+# В продакшене пароли должны генерироваться или безопасно запрашиваться!
+set password "SuperSecretPassword123"
+
+spawn ./legacy_setup.sh
+
+expect "Enter system hostname: "
+send "$hostname\r"
+
+expect "Enter admin password: "
+send "$password\r"
+
+expect "Confirm admin password: "
+if {$mode == "fail"} {
+    send "WrongPassword\r"
+} else {
+    send "$password\r"
+}
+
+expect {
+    "Error: Passwords do not match!" {
+        puts "\n[EXPECT] Успешно перехвачена ошибка (негативный сценарий)."
+        exit 0
+    }
+    "configured successfully" {
+        puts "\n[EXPECT] Успешно настроено (позитивный сценарий)."
+        exit 0
+    }
+    timeout {
+        puts "\n[EXPECT] Ошибка: Таймаут ожидания."
+        exit 1
+    }
+}
