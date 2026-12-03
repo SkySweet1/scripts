@@ -1,0 +1,46 @@
+вывод 1-ой попытки
+
+------------------------------------------------
+
+chmod +x legacy_setup.sh auto_configure.exp
+
+------------------------------------------------
+
+work_1 ./auto_configure.exp my-server success
+spawn ./legacy_setup.sh
+enter system hostname: my-server
+enter admin password: SuperMegaPassword123
+confirm admin password: SuperMegaPassword123
+system my-server configured successfully.
+invalid command name "EXPECT"
+    while executing
+"EXPECT"
+    invoked from within
+"expect 
+# блок expect { ... } с фигурными скобками позволяет ожидать несколько разных вариа..."
+    (file "./auto_configure.exp" line 60)
+➜  work_1 
+
+------------------------------------------------
+
+тут ошибка связана с особенностями языков
+в bash квадратные скобки используються для условий типа if [ чето там]
+а в tcl они же используються для вызова команд (типа $() в bash)
+
+короче надо просто экранировать квадратные скобки обратным слешем или заменить на другие символы типа >>> и т п 
+
+------------------------------------------------
+
+➜  work_1 ./auto_configure.exp my-server success     
+spawn ./legacy_setup.sh
+enter system hostname: my-server
+enter admin password: SuperMegaPassword123
+confirm admin password: SuperMegaPassword123
+system my-server configured successfully.
+
+[EXPECT] успешно настроено (хороший сценарий)
+➜  work_1 
+
+------------------------------------------------
+
+работа выполнена
