@@ -1,0 +1,187 @@
+сначала контейнер
+
+docker run -it --rm -v "$(pwd):/app" -w /app ubuntu:latest /bin/bash
+
+------------------------------------------------
+
+установка зависимостей
+
+apt update
+apt install -y openssl libengine-gost-openssl1.1 expect
+
+------------------------------------------------
+
+у меня вылезла ошибка при которой система запрашивала в каком часовом поясе нахожусь
+
+нужно это настроить и повторить операцию
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt update && apt install -y openssl libengine-gost-openssl1.1 expect tzdata
+
+------------------------------------------------
+
+нужно добавить активацию движков в начало конфига
+
+sed -i '1s/^/openssl_conf = openssl_init\n\n/' /etc/ssl/openssl.cnf
+
+------------------------------------------------
+
+так же нужно задать настройку движка ГОСТ в конец конфига
+
+root@996219b5c4f9:/app# cat << 'EOF' >> /etc/ssl/openssl.cnf
+
+> [openssl_init]
+> engines = engine_section
+> 
+> [engine_section]
+> gost = gost_section
+> 
+> [gost_section]
+> engine_id = gost
+> default_algorithms = ALL
+> EOF
+
+root@996219b5c4f9:/app# 
+
+------------------------------------------------
+
+и ТОЛЬКО ПОСЛЕ ЭТОГО ВСЕГО можно запустить скрипт
+
+root@996219b5c4f9:/app# chmod +x task_2.1.sh task_2.2.sh task_2.3.sh
+root@996219b5c4f9:/app# ./task_2.1.sh
+версия openSSL
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+ поиск алгоритма Стрибог
+  gost-mac
+  md_gost12_256
+  md_gost12_512
+  md_gost94
+  gost-mac
+  gost-mac-12
+  md_gost12_256
+  md_gost12_512
+  md_gost94
+  streebog256 => md_gost12_256
+  streebog512 => md_gost12_512
+
+ поиск алгоритма Кузнечик
+  gost89
+  gost89
+  gost89-cbc
+  gost89-cnt
+  gost89-cnt-12
+  kuznyechik-cbc
+  kuznyechik-cfb
+  kuznyechik-ctr
+  kuznyechik-ctr-acpkm
+  kuznyechik-ctr-acpkm-omac
+  kuznyechik-ecb
+  kuznyechik-kexp15
+  kuznyechik-mgm
+  kuznyechik-ofb
+root@996219b5c4f9:/app# ./task_2.2.sh
+создание файла
+подсчет кэша
+md_gost12_256(gost_test.txt)= 2249dd03b9af6318181e4f4f2c49adb13f6450873ee11b127d9e8b89606d8d27
+
+ +1 символ
+пересчет кэша
+md_gost12_256(gost_test.txt)= 8ca36820e32336a7ea0804d30f2654b3112dea654e7487ef1ae2fab0cfb91026
+
+ проверка целостности
+err -> хэши не совпадают
+root@996219b5c4f9:/app# ./task_2.3.sh
+1 -> генерация 32-х байтного ключа
+2 -> создание файла с текстом
+./task_2.3.sh: line 25: xxd: command not found
+3 -> шифрование кузнечиком
+enc: Extra (unknown) options: "kuznyechik-cbc" "0000000000000000"
+enc: Use -help for summary.
+4 -> просмотр зашифрованного файла (hexdump)
+./task_2.3.sh: line 44: hexdump: command not found
+5 -> расшифровка правильным ключом
+enc: Extra (unknown) options: "kuznyechik-cbc" "0000000000000000"
+enc: Use -help for summary.
+cat: secret_gost_dec.txt: No such file or directory
+результат -> 
+6 -> порча 5-го байта ключа (смещение 4)
+7 -> попытка расшифровки испорченным ключом
+./task_2.3.sh: line 67: xxd: command not found
+enc: Extra (unknown) options: "kuznyechik-cbc" "0000000000000000"
+enc: Use -help for summary.
+openSSL выдал ошибку расшифровки
+результат с плохим ключом
+cat: bad_decrypt.txt: No such file or directory
+root@996219b5c4f9:/app# 
+
+------------------------------------------------
+
+первый две задачи идиально отработали но вот в 2.3 произошли две ошибки
+
+xxd: command not found и hexdump: command not found
+    в минимальном образе Ubuntu не входят эти утилиты поэтому из нужно доустановить
+
+enc: Extra (unknown) options
+    изза того что xxd не сработал -> переменная $KEY_HEX оказалась пустой и openSSL видимо сошел с ума непоняв что я от него хочу
+
+ну и ошибка в длинне вектора инициализации
+    там было IV_HEX="0000000000000000" 16 нулей = 8 байт а кузнечик таботает по 128 бит т е 16 байт
+    поэтому IV толжен быть длиной 32 символа (16 байт) а не 16 символов (8 байт)
+
+------------------------------------------------
+
+доустанавливаю ултилиты
+
+apt update && apt install -y xxd hexdump
+
+root@996219b5c4f9:/app# apt update && apt install -y xxd hexdump
+Hit:1 http://security.ubuntu.com/ubuntu resolute-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+9 packages can be upgraded. Run 'apt list --upgradable' to see them.
+Error: Unable to locate package hexdump
+root@996219b5c4f9:/app# 
+
+------------------------------------------------
+
+снова ошибка
+    в Ubuntu hexdump находиться в другом пакете которая назваеться bsdextrautils а не hexdump
+
+нужно выполнить
+    apt install -y bsdextrautils xxd
+
+успешно
+
+------------------------------------------------
+
+перезапуск скрипта
+
+./task_2.3.sh
+
+root@996219b5c4f9:/app# ./task_2.3.sh
+1 -> генерация 32-х байтного ключа
+2 -> создание файла с текстом
+3 -> шифрование кузнечиком
+4 -> просмотр зашифрованного файла (hexdump)
+00000000  29 06 99 02 af 10 98 cf  8a 49 76 af 4b eb df b4  |)........Iv.K...|
+00000010
+5 -> расшифровка правильным ключом
+результат -> какаха
+6 -> порча 5-го байта ключа (смещение 4)
+7 -> попытка расшифровки испорченным ключом
+bad decrypt
+E06C5A91FFFF0000:error:03000064:digital envelope routines:EVP_DecryptFinal_ex:bad decrypt:../crypto/evp/evp_enc.c:1341:
+openSSL выдал ошибку расшифровки
+результат с плохим ключом
+root@996219b5c4f9:/app# 
+
+успешно
+
+------------------------------------------------
+
+E06C5A91FFFF0000:error:03000064:digital envelope routines:EVP_DecryptFinal_ex:bad decrypt:../crypto/evp/evp_enc.c:1341:
+
+в задании буквально -> OpenSSL может либо выдать ошибку bad decrypt, либо «успешно» расшифровать файл в нечитаемый мусор. Оба исхода допустимы
