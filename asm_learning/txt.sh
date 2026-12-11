@@ -76,5 +76,18 @@ docker rm -f asm-lab
 ROSETTA_DEBUGSERVER_PORT=1234 ./asm1 & gdb
 
 set architecture i386:x86-64
-file ./asm1
-target remote localhost:1234
+set disassembly-flavor intel
+file ./test_data
+target remote localhost:1234 # можно еще с другим форматом -> target remote 127.0.0.1:1234
+layout asm
+layout regs
+
+# создал файл .gdbinti чтобы каждый раз не писать 
+# set architecture i386:x86-64
+# set disassembly-flavor intel
+# target remote 127.0.0.1:1234
+
+а так команды отсаються прежними
+
+ROSETTA_DEBUGSERVER_PORT=1234 ./file & gdb
+file ./file # во это уже в gdb
