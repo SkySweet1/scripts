@@ -70,3 +70,11 @@ docker ps -a | grep asm-lab # статус должен быть up...
 # ну и если нужно просто все снести то (чтото сломалось)
 
 docker rm -f asm-lab
+
+# это конкретно для мака - удаленных сервер росетта
+
+ROSETTA_DEBUGSERVER_PORT=1234 ./asm1 & gdb
+
+set architecture i386:x86-64
+file ./asm1
+target remote localhost:1234

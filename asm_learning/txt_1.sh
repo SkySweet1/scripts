@@ -4,3 +4,4 @@ ld -o first first.o
 echo $?
 
 # это как надо компилировать код
+# https://chromium.googlesource.com/chromiumos/docs/+/master/constants/syscalls.md
