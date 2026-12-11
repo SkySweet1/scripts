@@ -91,3 +91,6 @@ layout regs
 
 ROSETTA_DEBUGSERVER_PORT=1234 ./file & gdb
 file ./file # во это уже в gdb
+
+# чтобы во второй раз посмотреть нужно ввести
+pkill -f asm
