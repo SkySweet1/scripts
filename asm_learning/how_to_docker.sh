@@ -73,7 +73,7 @@ docker rm -f asm-lab
 
 # это конкретно для мака - удаленных сервер росетта
 
-ROSETTA_DEBUGSERVER_PORT=1234 ./asm1 & gdb
+ROSETTA_DEBUGSERVER_PORT=1234 ./asm1 & gdb ./asm1
 
 set architecture i386:x86-64
 set disassembly-flavor intel
