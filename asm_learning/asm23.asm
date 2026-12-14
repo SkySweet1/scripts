@@ -8,7 +8,7 @@ section .text
     global _start
 
 _start:
-    movzx , BYTE [nums_start]
+    movzx rax, BYTE [nums_start]
     sub rax, 48
 
     ; превратили текст в число и записали его в rdi
