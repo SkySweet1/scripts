@@ -1,5 +1,5 @@
 section .data
-    buffer dq 0, 0, 0, 0, 10
+    buffer times 32 db 0
     buf_len equ $ - buffer
 
 section .bss
@@ -16,6 +16,9 @@ _start:
     syscall
 
     mov r8, rax
+    mov r9, rax
+    mov r10, rax
+    mov rdi, buffer
 
 loop_1:
     cmp r8, 0
@@ -27,24 +30,28 @@ loop_1:
     sub rax, 48
     push rax
     sub r8, 1
-    cmp loop_1
+    jmp loop_1
 
 loop_pop:
-    cmp r8, 32
+    cmp r9, 0
     jz print
 
     pop rax
     add rax, 48
 
-    mov [buffer], al
-    add buffer, 1
-    add r8, 1
+    ; mov [buffer], al
+    ; add buffer, 1
+
+    mov BYTE [rdi], al
+    add rdi, 1
+
+    sub r9, 1
     jmp loop_pop
 
 print:
     mov rax, 1
     mov rdi, 1
-    mov rdx, buf_len
+    mov rdx, r10
     mov rsi, buffer
     syscall
 
@@ -52,3 +59,6 @@ finish:
     mov rax, 60
     mov rdi, 0
     syscall
+
+; короче
+;     ввод символов (типа "354") и превращение их в чисел и потом обратно в текст чтобы вывести
