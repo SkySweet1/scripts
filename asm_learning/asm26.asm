@@ -2,6 +2,9 @@ section .data
     buffer times 32 db 0
     buf_len equ $ - buffer
 
+    buf_f_zero db ' ', 10
+    buf_f_zero_len equ $ - buf_f_zero
+
 section .bss
     word1 resb 32
 
@@ -54,6 +57,14 @@ print:
     mov rdx, r10
     mov rsi, buffer
     syscall
+
+zero_pointer:
+    mov rax, 1
+    mov rdi, 1
+    mov rdx, buf_f_zero_len
+    mov rsi, buf_f_zero
+    syscall
+    
 
 finish:
     mov rax, 60
