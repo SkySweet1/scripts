@@ -16,10 +16,9 @@ section .text
     global _start
 
 _start:
-
 read:
-    mov rax, 1
-    mov rdi, 1
+    mov rax, 0
+    mov rdi, 0
     mov rdx, 32 ; оставил под перевод строки
     mov rsi, in_b
     syscall
@@ -29,7 +28,7 @@ read:
     mov bx, 0 ; первое число
 
 obrabotka_1: ; обработка_1
-    mov ax, BYTE [rsi]
+    movzx ax, BYTE [rsi]
 
     cmp ax, 32 ; пробел
     jz skip_1
@@ -51,24 +50,22 @@ obrabotka_1: ; обработка_1
     jmp obrabotka_1
 
 ; ----------------------|
-    mov [num1], bx
-    inc rsi
-
-    mov bx, 0 ; второе число - надо обнулить
-
-    jmp obrabotka_2
-
 
 skip_1:
     inc rsi
     jmp obrabotka_1
 
 znak_f:
+    mov [num1], bx
+    inc rsi
+
+    mov bx, 0 ; второе число - надо обнулить
+
     mov cl, [rsi] ; знак в cl - короче знак это именно 1 байт а не два и поэтому если написать cx то прочтется 2 байта а не 1
     inc rsi
 
 obrabotka_2:
-    mov ax, BYTE [rsi]
+    movzx ax, BYTE [rsi]
 
     cmp ax, 32 ; пробел
     jz skip_2
@@ -83,8 +80,8 @@ obrabotka_2:
     ; из текста в число -> -48 -> sub 48
 
     sub ax, 48
-    movzx bx, al
     imul bx, 10
+    add bx, ax
 
     inc rsi
     jmp obrabotka_2
@@ -115,23 +112,23 @@ clac:
 add_f:
     add ax, bx
     jo finish
-    jmp print
+    jmp perevov_str
 
 sub_f:
     sub ax, bx
     jo finish
-    jmp print
+    jmp perevov_str
 
 mul_f:
     mul bx
     jo finish
-    jmp print
+    jmp perevov_str
 
 div_f:
     mov dx, 0 ; dx:ax - dx надо очистить перед операцией
     div bx
     jo finish
-    jmp print
+    jmp perevov_str
 
 ; -----------------------| печать
     mov rdi, out_b
@@ -156,11 +153,11 @@ perevov_str:
 ; --------------------|
     mov BYTE [out_b + 32], 10 ; '/n'
     
-    ; mov rax, 1
-    ; mov rdi, 1
-    ; mov rdx, 33 ; вместе со /n
-    ; mov rsi, out_b
-    ; syscall
+    mov rax, 1
+    mov rdi, 1
+    mov rdx, 33 ; вместе со /n
+    mov rsi, out_b
+    syscall
 
 
 finish:
