@@ -4,9 +4,12 @@
 ; обрабока числа (ну перевод в символы)
 ; ну и потом уже завтра допишу
 
+; накида калькулятор - осталось вывести эту какаху
+; с этим проблемы имеються
+
 section .bss
-    in_b resb 64
-    out_b resb 64
+    in_b resb 33
+    out_b resb 33
     num1 resw 1
 
 section .text
@@ -17,7 +20,7 @@ _start:
 read:
     mov rax, 1
     mov rdi, 1
-    mov rdx, 64
+    mov rdx, 32 ; оставил под перевод строки
     mov rsi, in_b
     syscall
 
@@ -106,7 +109,58 @@ clac:
 
     jmp finish ; если не вто это то return -1
 
+    ; ax - первое число
+    ; bx - второе
 
+add_f:
+    add ax, bx
+    jo finish
+    jmp print
+
+sub_f:
+    sub ax, bx
+    jo finish
+    jmp print
+
+mul_f:
+    mul bx
+    jo finish
+    jmp print
+
+div_f:
+    mov dx, 0 ; dx:ax - dx надо очистить перед операцией
+    div bx
+    jo finish
+    jmp print
+
+; -----------------------| печать
+    mov rdi, out_b
+    add rdi, 31 ; с конца потому что div выдает в обратном порядке
+    ; буду писать 123 -> dx:ax (3:12) -> (2:1) -> (1:0) - ну и в буфере будет 321 и поэтому с конца надо
+
+    mov bx, 10
+
+perevov_str:
+    mov dx, 0 ; снова очистить
+    div bx ; dx:ax -> dx
+
+    add dl, 48 ; потомучто остаток от деления на 10 это всегда одна цифра и она помещаетьс в один байт -> младший байт dl
+    dec rdi
+    mov [rdi], dl
+
+    cmp ax, 0
+    jne perevov_str
+
+    ; rdi -> 0
+
+; --------------------|
+    mov BYTE [out_b + 32], 10 ; '/n'
+    
+    ; mov rax, 1
+    ; mov rdi, 1
+    ; mov rdx, 33 ; вместе со /n
+    ; mov rsi, out_b
+    ; syscall
 
 
 finish:
