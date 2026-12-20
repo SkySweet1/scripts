@@ -1,5 +1,6 @@
 section .bss
     in_b resb 64
+    out_b resb 64
     num1 resw 1
 
 section .text
@@ -23,10 +24,10 @@ operating:
     jz skip
 
     cmp rax, '9'
-    jg finish
+    jg next_step
 
     cmp rax, '0'
-    jl finish
+    jl next_step
 
     sub rax, 48 ; '1' -> 1
     imul rbx, rbx, 10 ; сдвиг старых чисел
@@ -35,8 +36,42 @@ operating:
     jmp operating
 
 skip:
-    inc rsi
     jmp operating
+
+; ----------------------|
+
+next_step:
+    mov rdi, out_b
+    add rdi, 63
+
+    mov rax, rbx
+    mov r9, 10
+
+operate_for_print:
+    ; rdx:rax
+
+    mov rdx, 0
+
+    div r9
+    
+    add dl, 48
+    dec rdi
+    mov BYTE [rdi], dl
+    
+    cmp rax, 0
+    jne operate_for_print
+
+;----------------------|
+    mov BYTE [out_b + 64], 10 ; '\n'
+
+print:
+    mov rsi, rdi         ; откуда печатать — с первой цифры
+    mov rdx, out_b       ; длинна (64)
+    add rdx, 64          ; конец буфера
+    sub rdx, rdi         ; длина = конец − начало
+    mov rax, 1           ; write
+    mov rdi, 1           ; stdout
+    syscall
 
 finish:
     mov rax, 60
