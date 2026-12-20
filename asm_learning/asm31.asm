@@ -27,7 +27,8 @@ operating:
     jg next_step
 
     cmp rax, '0'
-    jl next_step
+    jl next_step ; '\n' меньше '0' поэтому надо прыгать на печать а не на выход
+    ; когда мы вводим число то 100-нтно напишем '\n' хочеться нам того или нет
 
     sub rax, 48 ; '1' -> 1
     imul rbx, rbx, 10 ; сдвиг старых чисел
@@ -36,13 +37,14 @@ operating:
     jmp operating
 
 skip:
-    jmp operating
+    jmp operating ; тут не нужен inc тк в цикле то момента skip есть inc
+    ; если бы он было то inc делалось бы два раза
 
 ; ----------------------|
 
 next_step:
     mov rdi, out_b
-    add rdi, 63
+    add rdi, 63 ; для '\n' надо взять поменьше иначе segmentation fault
 
     mov rax, rbx
     mov r9, 10
@@ -54,7 +56,7 @@ operate_for_print:
 
     div r9
     
-    add dl, 48
+    add dl, 48 ; цифра в младшей части
     dec rdi
     mov BYTE [rdi], dl
     
