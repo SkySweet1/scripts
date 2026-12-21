@@ -28,7 +28,7 @@ skip_1:
 
 
 obrabotka_1: ; обработка_1
-    call stroka_v_num_loop ; bx = первое число, rsi -> первый символ после числа
+    call stroka_to_num ; bx = первое число, rsi -> первый символ после числа
 
 znak_f:
     mov [num1], bx
@@ -53,7 +53,7 @@ skip_2:
     jmp skip_2
 
 obrabotka_2:
-    call stroka_v_num_loop ; bx = второе число
+    call stroka_to_num ; bx = второе число
 
 clac:
     mov ax, [num1]
@@ -141,17 +141,17 @@ finish:
 
 ; ---------------------------| вот функции
 
-str_to_num:
+stroka_to_num:
     mov bx, 0 ; перое число
 
 stroka_v_num_loop:
     movzx ax, BYTE [rsi]
 
     cmp ax, '0' ; меньше нуля -> не chislo
-    jl str_to_num_end
+    jl stroka_to_num_end
 
     cmp ax, '9' ; больше девяти -> тоже не число
-    jg str_to_num_end
+    jg stroka_to_num_end
 
     ;---
     ; из текста в число -> -48 -> sub 48
@@ -161,7 +161,28 @@ stroka_v_num_loop:
     add bx, ax
 
     inc rsi
-    jmp str_to_num_loop
+    jmp stroka_v_num_loop
 
-str_to_num_end:
+stroka_to_num_end:
     ret ; обратно на вверх
+
+    ; root@3c60153d511c:/app/limitless/asembly# nasm -f elf64 -g -F dwarf -o asm32_calc.o asm32_calc.asm && ld -o asm32_calc asm32_calc.o && ./asm32_calc
+    ; 2 * 2
+    ; 4
+    ; root@3c60153d511c:/app/limitless/asembly# nasm -f elf64 -g -F dwarf -o asm32_calc.o asm32_calc.asm && ld -o asm32_calc asm32_calc.o && ./asm32_calc
+    ; 2 * -2
+    ; 0
+    ; root@3c60153d511c:/app/limitless/asembly# nasm -f elf64 -g -F dwarf -o asm32_calc.o asm32_calc.asm && ld -o asm32_calc asm32_calc.o && ./asm32_calc
+    ; 4 / 4
+    ; 1
+    ; root@3c60153d511c:/app/limitless/asembly# nasm -f elf64 -g -F dwarf -o asm32_calc.o asm32_calc.asm && ld -o asm32_calc asm32_calc.o && ./asm32_calc
+    ; 4 / 3
+    ; 1
+    ; root@3c60153d511c:/app/limitless/asembly# nasm -f elf64 -g -F dwarf -o asm32_calc.o asm32_calc.asm && ld -o asm32_calc asm32_calc.o && ./asm32_calc
+    ; -1 * 1
+    ; 65535
+    
+    ; ну можно покачто под итожить я думаю
+    ; число обрабатываеться ив ыводиться
+    ; однако если это отрицательное то чуть чуть все ломатся (арифметически и с этим надо работать)
+    ; ну а так вроде работает
